@@ -30,11 +30,11 @@ let package = Package(
         )
     ],
     targets: [
+        // Swift Playgrounds가 생성하는 기본 구조와 동일하게 소스를 패키지 루트에 배치
         .executableTarget(
             name: "AppModule",
-            path: "Sources/AppModule",
+            path: ".",
             resources: [
-                // Playgrounds의 SwiftPM은 미선언 리소스를 오류로 처리하므로 명시적으로 선언
                 .process("Assets.xcassets")
             ]
         )

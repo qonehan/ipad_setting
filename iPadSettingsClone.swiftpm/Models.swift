@@ -7,6 +7,7 @@ struct IconStyle {
         case symbol         // 단색 배경 (설정 앱 기본 스타일)
         case intelligence   // Apple Intelligence 그라데이션 배경
         case bluetooth      // SF Symbols에 없는 블루투스 룬을 직접 그림
+        case battery        // 실제 아이콘 모양의 가로형 배터리를 직접 그림
     }
 
     let systemName: String

@@ -88,11 +88,12 @@ final class SettingsStore: ObservableObject {
 
     // MARK: Bluetooth 목데이터
 
+    // img/unnamed.png의 실제 기기 목록과 동일
     @Published var bluetoothDevices: [BluetoothDevice] = [
-        BluetoothDevice(name: "AirPods Pro", icon: "airpodspro", connected: true),
-        BluetoothDevice(name: "Magic Keyboard", icon: "keyboard.fill", connected: true),
-        BluetoothDevice(name: "Apple Pencil", icon: "pencil.tip", connected: false),
-        BluetoothDevice(name: "MX Master 3", icon: "computermouse.fill", connected: false)
+        BluetoothDevice(name: "AirPods Pro", icon: "airpodspro", connected: false),
+        BluetoothDevice(name: "Apple Pencil Pro", icon: "pencil.tip", connected: false),
+        BluetoothDevice(name: "Bose Mini II SoundLink", icon: "hifispeaker.fill", connected: false),
+        BluetoothDevice(name: "Dorothy's AirPods #2 - Find My", icon: "airpodspro", connected: false)
     ]
 
     // MARK: 알림 앱별 on/off

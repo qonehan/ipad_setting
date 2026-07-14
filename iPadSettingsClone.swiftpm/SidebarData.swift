@@ -29,7 +29,7 @@ enum SettingsData {
                 destination: .bluetooth
             ),
             SettingsRowItem(
-                icon: IconStyle(systemName: "battery.100percent", color: .green),
+                icon: IconStyle(systemName: "battery", color: .green, kind: .battery),
                 title: "배터리",
                 destination: .battery
             )

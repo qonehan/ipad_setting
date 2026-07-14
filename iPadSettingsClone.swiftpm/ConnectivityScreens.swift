@@ -49,36 +49,55 @@ struct WiFiView: View {
 
 // MARK: - Bluetooth
 
+// 실제 iPadOS 18의 Bluetooth 화면과 동일한 구성 (img/unnamed.png 기준)
 struct BluetoothView: View {
     @EnvironmentObject var store: SettingsStore
 
     var body: some View {
         List {
+            // 상단 카드: 큰 아이콘 + 제목 + 설명(더 알아보기 링크) + 같은 카드 안의 토글
             Section {
+                VStack(spacing: 10) {
+                    IconBadge(icon: IconStyle(systemName: "bluetooth", color: .blue, kind: .bluetooth), size: 68)
+                    Text("Bluetooth")
+                        .font(.title.weight(.bold))
+                    (
+                        Text("음악 스트리밍, 전화 및 게임과 같은 활동에 사용할 수 있도록 액세서리에 연결합니다. ")
+                        + Text("더 알아보기...")
+                            .foregroundColor(.blue)
+                    )
+                    .font(.subheadline)
+                    .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+
                 Toggle("Bluetooth", isOn: store.binding(for: "bluetooth"))
+            } footer: {
+                Text("이 iPad는 Bluetooth 설정이 열려 있는 동안 '\(DeviceInfo.deviceName)'(으)로 인식 가능합니다.")
             }
 
             if store.isOn("bluetooth") {
                 Section {
-                    ForEach(store.bluetoothDevices.filter(\.connected)) { device in
+                    ForEach(store.bluetoothDevices) { device in
                         deviceRow(device)
                     }
                 } header: {
                     Text("나의 기기")
                 }
 
+                // 검색 중이지만 발견된 기기가 없는 상태
                 Section {
-                    ForEach(store.bluetoothDevices.filter { !$0.connected }) { device in
-                        deviceRow(device)
-                    }
                 } header: {
-                    Text("다른 기기")
-                } footer: {
-                    Text("기기를 탭하면 연결 상태가 바뀝니다.")
+                    HStack(spacing: 8) {
+                        Text("다른 기기")
+                        ProgressView()
+                    }
                 }
             }
         }
         .navigationTitle("Bluetooth")
+        .navigationBarTitleDisplayMode(.inline)
     }
 
     private func deviceRow(_ device: BluetoothDevice) -> some View {
@@ -86,22 +105,13 @@ struct BluetoothView: View {
             toggleConnection(device)
         } label: {
             HStack {
-                Image(systemName: device.icon)
-                    .foregroundStyle(.white)
-                    .frame(width: 28, height: 28)
-                    .background(Circle().fill(Color.blue))
-                VStack(alignment: .leading) {
-                    Text(device.name)
-                        .foregroundStyle(.primary)
-                    Text(device.connected ? "연결됨" : "연결 안 됨")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
+                Text(device.name)
+                    .foregroundStyle(.primary)
                 Spacer()
-                if device.connected {
-                    Image(systemName: "info.circle")
-                        .foregroundStyle(.secondary)
-                }
+                Text(device.connected ? "연결됨" : "연결 안 됨")
+                    .foregroundStyle(.secondary)
+                Image(systemName: "info.circle")
+                    .foregroundStyle(.blue)
             }
         }
     }

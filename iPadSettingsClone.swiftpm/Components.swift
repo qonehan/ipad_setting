@@ -11,12 +11,16 @@ struct IconBadge: View {
         background
             .frame(width: size, height: size)
             .overlay {
-                if icon.kind == .bluetooth {
+                switch icon.kind {
+                case .bluetooth:
                     BluetoothRune()
                         .stroke(style: StrokeStyle(lineWidth: size * 0.08, lineCap: .round, lineJoin: .round))
                         .foregroundStyle(.white)
                         .frame(width: size * 0.42, height: size * 0.62)
-                } else {
+                case .battery:
+                    BatteryGlyph()
+                        .frame(width: size * 0.66, height: size * 0.34)
+                default:
                     Image(systemName: icon.systemName)
                         .font(.system(size: size * 0.56, weight: .medium))
                         .foregroundStyle(icon.symbolColor)
@@ -66,6 +70,24 @@ struct BluetoothRune: Shape {
         path.addLine(to: point(1.0, 0.73))
         path.addLine(to: point(0.0, 0.27))
         return path
+    }
+}
+
+// 가로형 배터리 글리프: 통짜 흰색 본체 + 오른쪽 단자
+struct BatteryGlyph: View {
+    var body: some View {
+        GeometryReader { proxy in
+            let w = proxy.size.width
+            let h = proxy.size.height
+            HStack(spacing: w * 0.05) {
+                RoundedRectangle(cornerRadius: h * 0.28, style: .continuous)
+                    .fill(.white)
+                RoundedRectangle(cornerRadius: w * 0.03)
+                    .fill(.white)
+                    .frame(width: w * 0.07, height: h * 0.45)
+            }
+            .frame(height: h)
+        }
     }
 }
 

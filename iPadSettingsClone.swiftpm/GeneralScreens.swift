@@ -114,12 +114,11 @@ struct AboutView: View {
                     LabeledContent("iPadOS 버전", value: DeviceInfo.systemVersionNumber)
                 }
                 LabeledContent("모델명", value: DeviceInfo.modelName)
-                Button {
-                    showsModelCode.toggle()
-                } label: {
-                    LabeledContent("모델 번호", value: showsModelCode ? DeviceInfo.modelCode : DeviceInfo.modelNumber)
-                        .foregroundStyle(.primary)
-                }
+                LabeledContent("모델 번호", value: showsModelCode ? DeviceInfo.modelCode : DeviceInfo.modelNumber)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        showsModelCode.toggle()
+                    }
                 LabeledContent("일련 번호", value: DeviceInfo.serialNumber)
             }
 
