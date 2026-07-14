@@ -74,7 +74,7 @@ struct BluetoothView: View {
 
                 Toggle("Bluetooth", isOn: store.binding(for: "bluetooth"))
             } footer: {
-                Text("이 iPad는 Bluetooth 설정이 열려 있는 동안 '\(DeviceInfo.deviceName)'(으)로 인식 가능합니다.")
+                Text("이 iPad는 Bluetooth 설정이 열려 있는 동안 '\(store.deviceName)'(으)로 인식 가능합니다.")
             }
 
             if store.isOn("bluetooth") {

@@ -83,10 +83,9 @@ struct GameCenterView: View {
 // MARK: - 배터리
 
 // 실제 iPadOS 18의 배터리 화면과 동일한 구성 (img/IMG_0249.PNG 기준)
-// 통계 영역은 잠시 로딩 스피너를 보여준 뒤 오류 문구로 바뀜
+// 통계 영역은 계속 로딩 스피너만 표시됨
 struct BatteryView: View {
     @EnvironmentObject var store: SettingsStore
-    @State private var statsFailed = false
 
     var body: some View {
         List {
@@ -106,25 +105,11 @@ struct BatteryView: View {
             }
 
             Section {
-                Group {
-                    if statsFailed {
-                        Text("배터리 통계를 확인할 수 없음")
-                            .foregroundStyle(.secondary)
-                    } else {
-                        ProgressView()
-                    }
-                }
-                .frame(maxWidth: .infinity, minHeight: 36)
+                ProgressView()
+                    .frame(maxWidth: .infinity, minHeight: 36)
             }
         }
         .navigationTitle("배터리")
         .navigationBarTitleDisplayMode(.inline)
-        .task {
-            // 3초 동안 로딩하는 것처럼 보이다가 오류 문구로 전환
-            try? await Task.sleep(nanoseconds: 3_000_000_000)
-            withAnimation {
-                statsFailed = true
-            }
-        }
     }
 }

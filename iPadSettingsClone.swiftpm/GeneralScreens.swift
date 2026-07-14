@@ -97,6 +97,7 @@ struct GeneralView: View {
 
 // 실제 iPadOS 18의 일반 > 정보 화면과 동일한 구성 (img/IMG_0245 기준, 가능한 값은 기기에서 실제로 읽음)
 struct AboutView: View {
+    @EnvironmentObject var store: SettingsStore
     // 실제 앱처럼 모델 번호 행을 탭하면 판매 모델 번호와 내부 모델 코드가 번갈아 표시됨
     @State private var showsModelCode = false
 
@@ -104,12 +105,12 @@ struct AboutView: View {
         List {
             Section {
                 NavigationLink {
-                    EmptyPlaceholderView(title: "이름")
+                    DeviceNameView()
                 } label: {
-                    LabeledContent("이름", value: DeviceInfo.deviceName)
+                    LabeledContent("이름", value: store.deviceName)
                 }
                 NavigationLink {
-                    EmptyPlaceholderView(title: "iPadOS 버전")
+                    OSVersionView()
                 } label: {
                     LabeledContent("iPadOS 버전", value: DeviceInfo.systemVersionNumber)
                 }
@@ -124,7 +125,7 @@ struct AboutView: View {
 
             Section {
                 NavigationLink {
-                    EmptyPlaceholderView(title: "AppleCare+")
+                    AppleCareView()
                 } label: {
                     LabeledContent("AppleCare+", value: DeviceInfo.appleCareExpiry)
                 }
@@ -140,10 +141,126 @@ struct AboutView: View {
             }
 
             Section {
-                NavigationLink("인증서 신뢰 설정") { EmptyPlaceholderView(title: "인증서 신뢰 설정") }
+                NavigationLink("인증서 신뢰 설정") { CertificateTrustView() }
             }
         }
         .navigationTitle("정보")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - 정보 하위 화면 4종
+
+// 정보 > 이름: 실제처럼 기기 이름을 편집할 수 있는 텍스트 필드
+struct DeviceNameView: View {
+    @EnvironmentObject var store: SettingsStore
+
+    var body: some View {
+        List {
+            Section {
+                HStack {
+                    TextField("이름", text: $store.deviceName)
+                    if !store.deviceName.isEmpty {
+                        Button {
+                            store.deviceName = ""
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(Color(.systemGray3))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+            } footer: {
+                Text("iPad 이름은 iCloud, AirDrop, 개인용 핫스팟 및 컴퓨터에서 사용됩니다.")
+            }
+        }
+        .navigationTitle("이름")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// 정보 > iPadOS 버전
+struct OSVersionView: View {
+    var body: some View {
+        List {
+            Section {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(DeviceInfo.systemVersionText)
+                        .font(.title3.weight(.semibold))
+                    Text("이 iPad는 최신 버전의 소프트웨어를 사용하고 있습니다.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                .padding(.vertical, 4)
+            }
+            Section {
+                LabeledContent("버전", value: DeviceInfo.systemVersionNumber)
+                LabeledContent("빌드", value: "22D82")
+                LabeledContent("모델명", value: DeviceInfo.modelName)
+            }
+        }
+        .navigationTitle("iPadOS 버전")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// 정보 > AppleCare+
+struct AppleCareView: View {
+    var body: some View {
+        List {
+            Section {
+                VStack(spacing: 10) {
+                    IconBadge(icon: IconStyle(systemName: "apple.logo", color: .white, symbolColor: .red), size: 68)
+                    Text("AppleCare+")
+                        .font(.title.weight(.bold))
+                    Text("이 iPad는 우발적인 손상에 대한 보호 및 Apple 전문가의 우선 지원을 포함하는 AppleCare+의 보증을 받고 있습니다.")
+                        .font(.subheadline)
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 14)
+            }
+
+            Section {
+                LabeledContent("제품", value: DeviceInfo.modelName)
+                LabeledContent("상태", value: "활성")
+                LabeledContent("만료일", value: "2027. 5. 19.")
+            }
+
+            Section {
+                coverageItem("하드웨어 보증")
+                coverageItem("우발적 손상 보호 (12개월마다 최대 2회)")
+                coverageItem("Apple 전문가의 우선 지원")
+            } header: {
+                Text("포함 내용")
+            }
+        }
+        .navigationTitle("AppleCare+")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func coverageItem(_ title: String) -> some View {
+        Label {
+            Text(title)
+        } icon: {
+            Image(systemName: "checkmark.circle.fill")
+                .foregroundStyle(.green)
+        }
+    }
+}
+
+// 정보 > 인증서 신뢰 설정
+struct CertificateTrustView: View {
+    var body: some View {
+        List {
+            Section {
+                LabeledContent("신뢰 저장소 버전", value: "2025022600")
+                LabeledContent("신뢰 자산 버전", value: "1050")
+            } footer: {
+                Text("활성화된 전체 신뢰 인증서에 관해 자세히 알아보십시오.")
+            }
+        }
+        .navigationTitle("인증서 신뢰 설정")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -371,6 +488,8 @@ struct TransferResetView: View {
 // MARK: - 기타 최상위 화면
 
 struct ProfileView: View {
+    @EnvironmentObject var store: SettingsStore
+
     var body: some View {
         List {
             // 실제 Apple 계정 페이지처럼 큰 아바타 + 이름 + 이메일 헤더
@@ -406,7 +525,7 @@ struct ProfileView: View {
 
             // 실제 계정 페이지 하단의 기기 목록 (첫 번째는 이 기기의 실제 정보)
             Section {
-                deviceRow(DeviceInfo.deviceName, subtitle: "이 iPad Air", symbol: "ipad")
+                deviceRow(store.deviceName, subtitle: "이 iPad Air", symbol: "ipad")
                 deviceRow("DESKTOP-BIQVC67", subtitle: "Windows", symbol: "pc")
                 deviceRow("iPhone_", subtitle: "iPhone 14 Pro", symbol: "iphone")
                 deviceRow("\(UserProfile.name)의 iPad", subtitle: "iPad", symbol: "ipad")

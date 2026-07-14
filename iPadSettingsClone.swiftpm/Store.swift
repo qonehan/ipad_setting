@@ -81,6 +81,9 @@ final class SettingsStore: ObservableObject {
 
     @Published var autoLockMinutes: String = "5분"
 
+    // 일반 > 정보 > 이름에서 편집 가능한 기기 이름 (실제 기기 이름에서 시작)
+    @Published var deviceName: String = DeviceInfo.deviceName
+
     // 라이트/다크 카드 및 "자동" 토글로 결정되는 화면 모드
     var preferredColorScheme: ColorScheme? {
         if isOn("appearance.automatic") { return nil }
