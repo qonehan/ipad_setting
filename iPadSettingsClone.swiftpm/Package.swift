@@ -32,7 +32,11 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "AppModule",
-            path: "Sources/AppModule"
+            path: "Sources/AppModule",
+            resources: [
+                // Playgrounds의 SwiftPM은 미선언 리소스를 오류로 처리하므로 명시적으로 선언
+                .process("Assets.xcassets")
+            ]
         )
     ]
 )
