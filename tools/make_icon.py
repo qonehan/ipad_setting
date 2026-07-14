@@ -1,7 +1,8 @@
 """iOS 설정 앱 스타일의 톱니바퀴 앱 아이콘(1024x1024 PNG) 생성.
 
-img/IMG_0250.jpg 기준: 은색 그라데이션 배경 위에
-스포크(바퀴살) 휠 구조의 큰 기어(중앙 아래쪽) + 왼쪽 위에 겹친 작은 기어.
+img/IMG_0250.jpg(6배 확대 판독) 기준 — 실제 iOS 설정 아이콘 구조:
+은색 배경 위에 차콜색 '동심원' 기어 2개(바깥 큰 링 + 안쪽 작은 기어),
+그 사이 은색 틈, 그리고 밝은 Y자형 스포크 3개 + 중심 허브.
 2048px에서 그린 뒤 1024px로 다운스케일해 안티앨리어싱을 얻는다.
 """
 import math
@@ -78,25 +79,30 @@ def gear_mask(cx, cy, n_teeth, tip, root, ring_inner, hub, hole, n_spokes,
     return mask
 
 
-bg = vgrad((238, 240, 243), (172, 178, 185))
-gear_color = vgrad((100, 105, 112), (68, 73, 80))
+bg = vgrad((231, 233, 236), (197, 201, 206))
+gear_color = vgrad((58, 61, 66), (42, 45, 50))
 
 icon = bg.copy()
+C = S // 2
 
-# 작은 기어 (왼쪽 위, 뒤에 깔림): 이빨 20, 스포크 5
-small = gear_mask(548, 512, 20, 460, 404, 300, 118, 44, 5, 96,
-                  phase=math.pi / 20)
-icon.paste(gear_color, (0, 0), small)
+mask = Image.new("L", (S, S), 0)
+d = ImageDraw.Draw(mask)
 
-# 큰 기어가 작은 기어와 분리되어 보이도록 배경색 후광을 먼저 깔기
-halo = gear_mask(1160, 1200, 30, 820 + 26, 748 + 26, 0, 0, 0, 0, 0,
-                 margin=26)
-icon.paste(bg, (0, 0), halo)
+# 1) 바깥 큰 기어: 가는 이빨 52개, 중심까지 채운 뒤
+gear_silhouette(d, C, C, 52, 830, 762)
+# 2) 안쪽을 비워 두꺼운 링만 남김 (642 안쪽은 은색 틈)
+d.ellipse([C - 642, C - 642, C + 642, C + 642], fill=0)
+# 3) 안쪽 작은 기어: 가는 이빨 36개 (동심원)
+gear_silhouette(d, C, C, 36, 600, 548, phase=math.pi / 36)
+# 4) 밝은 Y자 스포크 3개: 중심에서 바깥 링 안쪽 가장자리까지 배경색으로 파냄
+for deg in (-75, 45, 165):
+    a = math.radians(deg)
+    d.line([C, C, C + 640 * math.cos(a), C + 640 * math.sin(a)], fill=0, width=72)
+# 5) 중심 허브(밝게) + 그 안의 작은 핀(어둡게)
+d.ellipse([C - 64, C - 64, C + 64, C + 64], fill=0)
+d.ellipse([C - 18, C - 18, C + 18, C + 18], fill=255)
 
-# 큰 기어 (중앙 아래-오른쪽): 이빨 30, 스포크 6
-big = gear_mask(1160, 1200, 30, 820, 748, 560, 190, 66, 6, 150,
-                phase=math.pi / 6)
-icon.paste(gear_color, (0, 0), big)
+icon.paste(gear_color, (0, 0), mask)
 
 icon = icon.resize((OUT, OUT), Image.LANCZOS)
 icon.save(sys.argv[1], "PNG")
