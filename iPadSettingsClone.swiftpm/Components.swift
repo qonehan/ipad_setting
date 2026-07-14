@@ -32,7 +32,7 @@ struct IconBadge: View {
     private var background: some View {
         let shape = RoundedRectangle(cornerRadius: size * 0.22, style: .continuous)
         switch icon.kind {
-        case .symbol, .bluetooth:
+        case .symbol, .bluetooth, .battery:
             shape.fill(icon.color)
                 .overlay {
                     // 흰색 배경 아이콘(AppleCare 등)은 옅은 테두리로 카드와 구분
