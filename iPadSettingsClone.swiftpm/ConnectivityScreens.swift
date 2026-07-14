@@ -100,19 +100,19 @@ struct BluetoothView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
+    // Button 대신 탭 제스처를 써서 기기 이름이 파란 틴트 없이 검은색으로 표시되게 함
     private func deviceRow(_ device: BluetoothDevice) -> some View {
-        Button {
+        HStack {
+            Text(device.name)
+            Spacer()
+            Text(device.connected ? "연결됨" : "연결 안 됨")
+                .foregroundStyle(.secondary)
+            Image(systemName: "info.circle")
+                .foregroundStyle(.blue)
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
             toggleConnection(device)
-        } label: {
-            HStack {
-                Text(device.name)
-                    .foregroundStyle(.primary)
-                Spacer()
-                Text(device.connected ? "연결됨" : "연결 안 됨")
-                    .foregroundStyle(.secondary)
-                Image(systemName: "info.circle")
-                    .foregroundStyle(.blue)
-            }
         }
     }
 

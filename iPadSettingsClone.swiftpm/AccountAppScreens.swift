@@ -82,42 +82,49 @@ struct GameCenterView: View {
 
 // MARK: - 배터리
 
+// 실제 iPadOS 18의 배터리 화면과 동일한 구성 (img/IMG_0249.PNG 기준)
+// 통계 영역은 잠시 로딩 스피너를 보여준 뒤 오류 문구로 바뀜
 struct BatteryView: View {
     @EnvironmentObject var store: SettingsStore
-
-    // 데모용 앱별 사용량 (렌더링마다 바뀌지 않도록 고정값)
-    private let appUsage = [27, 21, 16, 9, 6]
+    @State private var statsFailed = false
 
     var body: some View {
         List {
             Section {
-                HStack {
-                    // 실제 배터리 잔량과 상태
-                    Text("배터리 잔량")
-                    Spacer()
-                    Text("\(DeviceInfo.batteryPercent)%")
-                        .foregroundStyle(.secondary)
-                }
-                LabeledContent("상태", value: DeviceInfo.batteryStateText)
+                Toggle("배터리 잔량 표시(%)", isOn: store.binding(for: "battery.showPercentage"))
                 Toggle("저전력 모드", isOn: store.binding(for: "lowPowerMode"))
             } footer: {
-                Text("저전력 모드는 iPad를 다시 충전할 때까지 백그라운드 활동을 일시적으로 줄입니다.")
+                Text("저전력 모드에서는 iPad를 완전히 충전할 때까지 다운로드 및 메일 가져오기 등의 백그라운드 작업이 일시적으로 줄어듭니다.")
             }
 
             Section {
-                LabeledContent("최대 성능 용량", value: "97%")
-            } header: {
-                Text("배터리 성능")
-            }
-
-            Section {
-                ForEach(Array(AppCatalog.apps.prefix(5).enumerated()), id: \.element.id) { index, app in
-                    AppRow(app: app, trailing: "\(appUsage[index])%")
+                NavigationLink {
+                    EmptyPlaceholderView(title: "배터리 성능 상태")
+                } label: {
+                    LabeledContent("배터리 성능 상태", value: "정상")
                 }
-            } header: {
-                Text("지난 24시간 앱별 배터리 사용량")
+            }
+
+            Section {
+                Group {
+                    if statsFailed {
+                        Text("배터리 통계를 확인할 수 없음")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ProgressView()
+                    }
+                }
+                .frame(maxWidth: .infinity, minHeight: 36)
             }
         }
         .navigationTitle("배터리")
+        .navigationBarTitleDisplayMode(.inline)
+        .task {
+            // 3초 동안 로딩하는 것처럼 보이다가 오류 문구로 전환
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            withAnimation {
+                statsFailed = true
+            }
+        }
     }
 }

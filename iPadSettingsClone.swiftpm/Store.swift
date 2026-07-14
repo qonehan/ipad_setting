@@ -29,6 +29,7 @@ final class SettingsStore: ObservableObject {
         "darkMode": false,
         "appearance.automatic": false,
         "lowPowerMode": false,
+        "battery.showPercentage": true,
         "search.suggestions": true,
         "search.recents": true,
         "reduceMotion": false,
